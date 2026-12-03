@@ -25,7 +25,7 @@
 // ============================ USER CONFIG ===================================
 #include "secrets.h"   // WIFI_SSID, WIFI_PASSWORD, LAPTOP_IP
 const uint16_t LAPTOP_PORT = 5005;
-const char FOOT[]         = "L";                // "L" or "R" — change before flashing the 2nd unit
+const char FOOT[]         = "R";                // "L" or "R" — only the right foot is in use for now
 
 // Lower this (e.g. WIFI_POWER_15dBm or WIFI_POWER_11dBm) if the board browns out
 // when Wi-Fi starts. 19.5 dBm = max range.
