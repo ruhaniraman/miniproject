@@ -29,7 +29,7 @@ SMOOTH = 11                       # samples (22 ms): one noisy sample can't beco
 GAP_US = 4000                     # normal step is 2000 us; more than this = missing samples
 DOUBLE_TAP_S = 0.5
 MIN_PEAK_DIST_S = 1.0             # idle/run windows stay this far from any action peak
-LAG_OK_S = (0.5, 2.0)             # taps outside this lateness are flagged, not dropped
+LAG_OK_S = (0.2, 2.0)             # taps outside this lateness are flagged, not dropped
 BLOCK_S = 10.0                    # idle/run windows are grouped in blocks for cross-validation
 
 
@@ -74,9 +74,17 @@ def person_name(raw):
     return str(raw).strip().lower().removesuffix("_pilot")
 
 
-def smooth_gyro_mag(data):
-    mag = np.linalg.norm(data[:, 3:6], axis=1)
-    return np.convolve(mag, np.ones(SMOOTH) / SMOOTH, mode="same")
+def smooth(x):
+    return np.convolve(x, np.ones(SMOOTH) / SMOOTH, mode="same")
+
+
+def peak_signal(data, label):
+    """The signal whose maximum marks the action. Kicks: forward leg swing (gz), because
+    gyro magnitude picked the backswing or a body turn in 5 of 10 pilot touches.
+    Turns: gyro magnitude (so either rotation direction works)."""
+    if label == "turn":
+        return smooth(np.linalg.norm(data[:, 3:6], axis=1))
+    return smooth(data[:, 5])
 
 
 def crosses_gap(gaps, lo, hi):
@@ -130,8 +138,8 @@ def load_recording(samples_path):
 
 
 def refine_taps(rec):
-    """Move every tap to the gyro-magnitude peak of its action."""
-    mag = smooth_gyro_mag(rec.data)
+    """Move every tap to the true peak of its action (see peak_signal)."""
+    signals = {a: peak_signal(rec.data, a) for a in ACTIONS}
     kept, prev = [], None
     for tap in rec.taps:
         lo, hi = np.searchsorted(rec.t, [tap["t_tap"] - SEARCH_BEFORE_S,
@@ -140,8 +148,9 @@ def refine_taps(rec):
         if hi - lo < WINDOW:
             rec.notes.append(f"{who}: outside the recording, skipped")
             continue
-        p = int(lo + np.argmax(mag[lo:hi]))
-        tap.update(peak=p, t_peak=rec.t[p], lag=tap["t_tap"] - rec.t[p], mag=mag[p])
+        sig = signals[tap["label"]]
+        p = int(lo + np.argmax(sig[lo:hi]))
+        tap.update(peak=p, t_peak=rec.t[p], lag=tap["t_tap"] - rec.t[p], mag=sig[p])
         if not LAG_OK_S[0] <= tap["lag"] <= LAG_OK_S[1]:
             rec.notes.append(f"{who}: unusual lateness {tap['lag']:.2f} s, check the plot")
         if p - lo < SMOOTH or hi - p <= SMOOTH:
@@ -230,7 +239,7 @@ def main():
             mag = [x["mag"] for x in r.taps if x["label"] == a]
             if lag:
                 print(f"  {a:12s} lateness {min(lag):.2f}-{max(lag):.2f} s   "
-                      f"gyro peak {min(mag):.0f}-{max(mag):.0f} deg/s")
+                      f"peak {min(mag):.0f}-{max(mag):.0f} deg/s")
         for n in r.notes:
             print("  ! " + n)
     print(f"\nTOTAL {len(windows)} windows from {len({w.person for w in windows})} person(s)")
