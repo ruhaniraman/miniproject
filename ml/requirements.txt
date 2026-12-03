@@ -1,0 +1,7 @@
+# scikit-learn is pinned exactly: model.joblib is only guaranteed to load with the version that saved it.
+# The rest are ranges so this also installs on Python 3.11 (numpy 2.5 needs >= 3.12).
+scikit-learn==1.9.1
+numpy>=2.0,<3
+pandas>=2.2,<4
+joblib>=1.4,<2
+matplotlib>=3.9,<4
