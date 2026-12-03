@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Foot sensors: Wi-Fi credentials and recordings (shared via Google Drive)
+sensors/firmware/foot_sensor/secrets.h
+sensors/tools/data/
+sensors/data/
