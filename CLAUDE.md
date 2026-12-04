@@ -15,7 +15,7 @@ Hackathon: Udaya 2.0 at DSCE, **4 December 2026, 12 hours**. Everything except t
 
 ## First thing in every session
 
-1. If the user hasn't said which role they are, **ask: P2, P3 or P4?**
+1. If the user hasn't said which role they are, **ask: P2, P3, P4 or Frontend?**
 2. Work **only** inside that role's folders (table below). Read anything else, but don't edit it.
 3. Before writing code, **show a short plan and wait for the user's OK**.
 
@@ -27,7 +27,7 @@ Hackathon: Udaya 2.0 at DSCE, **4 December 2026, 12 hours**. Everything except t
 | P2 ML classifier | `ml/` | In progress |
 | P3 Backend, live pipeline | `backend/live/`, `backend/__init__.py`, `backend/requirements.txt` | In progress |
 | P4 Backend, scenarios + scoring | `backend/scenarios/`, `backend/scoring/` | In progress |
-| Frontend + pitch | `frontend/` | **Built at the hackathon. Do not start it now.** |
+| Frontend + pitch | `frontend/` | In progress. Start with the "Frontend guide" section below. |
 
 The full task list and prompt for each role is in the team's build-plan doc. This file is the summary your session must follow.
 
@@ -36,7 +36,7 @@ The full task list and prompt for each role is in the team's build-plan doc. Thi
 - **Never edit `sensors/`.** It is finished and tested. Use its tools; don't rewrite them.
 - **Never change the shared contract below.** If a change seems necessary, STOP and tell the user, so the whole team can agree first.
 - **Never edit another role's folder.** If you need something from another role, tell the user exactly what to ask that teammate for, and use a stub with the same interface until it exists.
-- **Don't build the frontend, React or 3D now.** P3's plain `debug.html` is the only UI before the hackathon.
+- **Build the frontend only in `frontend/`.** P3's `debug.html` stays as the backend's test page.
 - **Don't deploy anything to the cloud** and don't add Docker, auth or databases beyond SQLite. Deployment is only a written answer for judges (P4).
 - **Don't commit:** `secrets.h`, recordings (`data/`, `*_samples.csv`, `*_events.csv` — shared via Google Drive), the StatsBomb cache, SQLite files, virtual environments. Add patterns to `.gitignore` if needed.
 - **Only one program can listen on UDP 5005 at a time:** `recorder.py`, `ml/live_test.py` or the backend. If a port error appears, that's why.
