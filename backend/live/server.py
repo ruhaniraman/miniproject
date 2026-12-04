@@ -7,11 +7,13 @@ import json
 import math
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, StringConstraints
 
 from backend.live import leaderboard
@@ -62,6 +64,11 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 class StartRequest(BaseModel):
     scenario_id: str
     player_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+
+
+@app.get("/", include_in_schema=False)
+async def debug_page():
+    return FileResponse(Path(__file__).parent / "debug.html")
 
 
 @app.get("/scenarios")

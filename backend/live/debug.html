@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Football moments: debug</title>
+<style>
+  body { font: 16px system-ui; max-width: 640px; margin: 20px auto; padding: 0 12px; }
+  input, select, button { font: inherit; padding: 6px; }
+  #state { font-size: 28px; font-weight: bold; margin: 16px 0 8px; }
+  meter { width: 100%; height: 24px; }
+  #health { color: #555; font-size: 14px; }
+</style>
+
+<h1>Debug page</h1>
+<form id="form">
+  <select id="scenario" aria-label="Scenario"></select>
+  <input id="player" aria-label="Player name" placeholder="Player name" required maxlength="30">
+  <button>Start</button>
+</form>
+<p id="error" role="alert"></p>
+
+<div id="state">connecting...</div>
+<meter id="accel" min="0" max="16" aria-label="Leg movement"></meter>
+<p>The pro: <span id="pro"></span></p>
+<h2>Your actions</h2>
+<ol id="actions"></ol>
+<h2 id="score"></h2>
+<h2>Leaderboard</h2>
+<ol id="board"></ol>
+<p id="health"></p>
+
+<script>
+const $ = id => document.getElementById(id);
+const getJson = async path => (await fetch(path)).json();
+
+// textContent, never innerHTML: a player name must not be able to run as code
+function addLine(list, text) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  list.append(li);
+}
+
+async function showPro() {
+  const s = await getJson("/scenarios/" + $("scenario").value);
+  $("pro").textContent = s.pro_actions.map(a => `${a.action} at ${a.t} s`).join(", ");
+}
+
+async function showBoard() {
+  const rows = await getJson("/leaderboard");
+  $("board").replaceChildren();
+  for (const r of rows) addLine($("board"), `${r.player_name}: ${r.total} (${r.scenario_id})`);
+}
+
+async function showHealth() {
+  try {
+    const h = await getJson("/health");
+    const age = h.last_packet_age_s;
+    const sensor = age === null || age > 2 ? "NO SENSOR DATA" : `sensor ${h.packet_rate} packets/s`;
+    $("health").textContent = `${sensor}, ${h.dropped} dropped, model: ${h.model}`;
+  } catch { $("health").textContent = "Server not reachable"; }
+}
+
+const handle = {
+  state(m) {
+    $("state").textContent = m.state + (m.seconds_left ? `: ${m.seconds_left}` : "");
+    if (m.state === "result") $("error").textContent = "";
+    if (m.state === "countdown") { $("actions").replaceChildren(); $("score").textContent = ""; }
+  },
+  sensor(m) { $("accel").value = m.accel_mag; },
+  action(m) { addLine($("actions"), `${m.t} s: ${m.action}` + (m.power === null ? "" : `, power ${m.power}`)); },
+  score(m) {
+    const b = m.breakdown;
+    $("score").textContent = `Score ${m.total} (sequence ${b.sequence}, timing ${b.timing}, power ${b.power})`;
+    showBoard();
+  },
+};
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = e => { const m = JSON.parse(e.data); handle[m.type](m); };
+  ws.onclose = () => { $("state").textContent = "disconnected, retrying..."; setTimeout(connect, 1000); };
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const body = JSON.stringify({ scenario_id: $("scenario").value, player_name: $("player").value });
+  const r = await fetch("/session/start", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+  const detail = r.ok ? "" : (await r.json()).detail;
+  $("error").textContent = typeof detail === "string" ? detail : "Enter a player name";
+};
+
+(async () => {
+  for (const s of await getJson("/scenarios")) $("scenario").add(new Option(s.title, s.id));
+  $("scenario").onchange = showPro;
+  showPro(); showBoard(); showHealth();
+  setInterval(showHealth, 2000);
+  connect();
+})();
+</script>
+</html>
