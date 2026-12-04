@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useHealth } from '../hooks/useHealth'
 import { sensorIsLive } from '../api'
-import { PLAYER } from '../data/placeholders'
+import { useMyBest } from '../hooks/useMyBest'
 import { BackArrowIcon, ShieldIcon } from './icons'
 import { KeyHints, type KeyHintProps } from './KeyHint'
 import { Tabs, type TabId } from './Tabs'
@@ -36,6 +36,7 @@ export function MenuShell({ activeTab, title, titleIcon, backTo = '/home', backL
 function IdentityBar() {
   const { health, error } = useHealth()
   const live = sensorIsLive(health)
+  const me = useMyBest()
   const status = error ? 'Backend offline' : live ? 'Right-leg sensor · 500 Hz' : 'No sensor data'
   return (
     <div className="identity-bar">
@@ -52,8 +53,8 @@ function IdentityBar() {
           <span className="sensor-status__dot" style={{ background: live ? 'var(--lime)' : 'var(--red)' }} />
           {status}
         </span>
-        <span className="cond identity-bar__best">Best {PLAYER.best ?? '–'}</span>
-        <span className="cond identity-bar__player">Player: {PLAYER.name}</span>
+        <span className="cond identity-bar__best">Best {me.best ?? '–'}</span>
+        <span className="cond identity-bar__player">Player: {me.name}</span>
       </div>
       <div className="identity-bar__shield"><ShieldIcon /></div>
     </div>

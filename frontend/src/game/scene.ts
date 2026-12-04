@@ -60,8 +60,10 @@ export class GameScene {
     r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)) // DESIGN.md: cap at 1.5
     r.setSize(canvas.clientWidth || 1280, canvas.clientHeight || 720, false)
     r.toneMapping = THREE.ACESFilmicToneMapping
-    // ?shadows=0 turns shadows off: a fallback for weak laptops (and software WebGL).
-    r.shadowMap.enabled = new URLSearchParams(location.search).get('shadows') !== '0'
+    // ?shadows=0 on any page turns shadows off for weak laptops; remembered until ?shadows=1.
+    const q = new URLSearchParams(location.search).get('shadows')
+    if (q) localStorage.setItem('dribbl.shadows', q)
+    r.shadowMap.enabled = (q ?? localStorage.getItem('dribbl.shadows')) !== '0'
     r.shadowMap.type = THREE.PCFSoftShadowMap
     const s = this.s
     s.background = new THREE.Color(0x0c1018)

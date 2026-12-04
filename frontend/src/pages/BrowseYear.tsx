@@ -11,7 +11,7 @@ import { PillButton } from '../components/PillButton'
 import { Radar } from '../components/Radar'
 import { StatTile } from '../components/StatTile'
 import { DEFAULT_YEAR, YEARS, momentsForYear, type Moment } from '../data/moments'
-import { YOUR_BEST } from '../data/placeholders'
+import { useMyBest } from '../hooks/useMyBest'
 import { useKeys } from '../hooks/useKeys'
 import { useScenarios, type ScenariosState } from '../hooks/useScenarios'
 import { moveChips, moveInGrid, stepYear, type Arrow } from '../logic'
@@ -129,7 +129,7 @@ function MomentDetail({ moment: m, state, scenarios, onPlay }: {
 }) {
   const scenario = m.scenarioId && scenarios.status === 'ready' ? scenarios.byId[m.scenarioId] : undefined
   const moves = scenario ? moveChips(scenario.pro_actions) : (m.sampleMoves ?? [])
-  const best = YOUR_BEST[m.key]
+  const best = useMyBest().bestFor(m.scenarioId)
   const playable = state === 'playable'
   return (
     <section className="detail" aria-live="polite">
@@ -158,7 +158,6 @@ function MomentDetail({ moment: m, state, scenarios, onPlay }: {
       </div>
       <div className="detail__actions">
         <PillButton className="detail__play" disabled={!playable} onClick={onPlay}>▶ Play this moment</PillButton>
-        <PillButton variant="secondary" disabled={!playable} title="Arrives with the Game page">Watch pro run</PillButton>
       </div>
     </section>
   )
