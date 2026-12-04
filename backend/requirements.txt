@@ -1,2 +1,2 @@
-numpy
+-r ../ml/requirements.txt
 pytest

@@ -37,7 +37,9 @@ def project(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(tmp_path))
     for name in ("ml", "ml.action_model"):
         monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.delenv("ACTION_MODEL", raising=False)
     (tmp_path / "ml").mkdir()
+    (tmp_path / "ml" / "__init__.py").touch()   # otherwise Python prefers the real ml package
     yield tmp_path
     for name in ("ml", "ml.action_model"):
         sys.modules.pop(name, None)
@@ -45,6 +47,13 @@ def project(tmp_path, monkeypatch):
 
 def test_no_ml_files_uses_stub(project):
     assert m.load_model()[1] == "stub"
+
+
+def test_stub_can_be_forced(project, monkeypatch):
+    (project / "ml" / "action_model.py").write_text(GOOD)
+    (project / "ml" / "model.joblib").touch()
+    monkeypatch.setenv("ACTION_MODEL", "stub")
+    assert m.load_model()[1] == "stub (forced)"
 
 
 @pytest.mark.parametrize("code, expected", [(GOOD, "ml"), ("import missing_package", "stub (ml model failed")])

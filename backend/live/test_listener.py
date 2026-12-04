@@ -63,9 +63,10 @@ def test_bad_packets_and_left_foot_do_no_harm():
     got = []
     listener = SensorListener(got.append)
     for bad in (b"hello", b"\xff", b"[]", b'{"foot": "R"}', b'{"foot": [], "seq": 1}',
-                b'{"foot": "R", "seq": 1, "samples": [[1, 2]]}'):
+                b'{"foot": "R", "seq": 1, "samples": [[1, 2]]}',
+                b'{"foot": "R", "seq": 1, "samples": [[1, NaN, 0, 0, 0, 0, 0]]}'):
         listener.datagram_received(bad, None)
-    assert listener.bad_packets == 6
+    assert listener.bad_packets == 7
     for foot in "LR":
         listener.datagram_received(json.dumps({"foot": foot, "seq": 0, "samples": packet(0)}).encode(), None)
     assert got == ["R"] and listener.feet["R"].received == 1

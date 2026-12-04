@@ -88,6 +88,8 @@ class SensorListener(asyncio.DatagramProtocol):
             samples = [(int(t), *map(float, values)) for t, *values in packet["samples"]]
             if not samples or any(len(s) != 7 for s in samples):
                 raise ValueError("expected 7 numbers per sample")
+            if not np.isfinite(samples).all():
+                raise ValueError("NaN or infinity")
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             self.bad_packets += 1         # anyone on the hotspot can send to this port
             return
