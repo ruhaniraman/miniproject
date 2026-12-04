@@ -226,3 +226,6 @@ __marimo__/
 sensors/firmware/foot_sensor/secrets.h
 sensors/tools/data/
 sensors/data/
+
+# Training recordings (shared via Google Drive, not GitHub)
+/data/
