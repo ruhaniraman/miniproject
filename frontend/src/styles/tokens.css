@@ -1,0 +1,18 @@
+/* Design tokens: copied from design/DESIGN.md section 2. */
+:root{
+  --lime:#B8F01E; --lime-2:#7fd320; --navy:#0B1222;
+  --panel:rgba(10,16,30,.90); --card:#121B2E; --line:#26314A; --chip:#1B2740;
+  --gold-edge:#7D6C2E; --red:#E8174B; --crimson:#B0123F; --blue:#1F3FA8;
+  --sky:#5CC8FF; --amber:#F2A541; --mint:#2FD08A;
+  --text:#F2F5FA; --text-2:#C9D3E2; --text-3:#A9B4C6; --text-4:#8D98AC;
+  --arg:#75AADB; --cro:#C8102E;
+  /* used in the page HTML but not named in the token list */
+  --outline:#3A4660; --chip-text:#DDE4EE; --tab-active:#0E1628;
+}
+*{box-sizing:border-box}
+html,body,#root{margin:0;height:100%}
+body{background:#05080f;color:var(--text);font-family:Inter,system-ui,sans-serif}
+.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
