@@ -79,7 +79,7 @@ Scoring: a shot at the right moment with the wrong shot type (volley vs ground_s
 What this means for P2:
 - The left turn is in the Messi moment itself, so it can't be avoided: recording left turns is top priority
 - Half credit softens volley-called-ground_shot, but volleys must still be recognised for full marks
-- Messi also makes a quarter turn left about 0.4 s before the cut-back, as he bursts along the goal line. If players copy it and the model calls it a turn, they lose points for an extra action
+- Messi also makes a quarter turn left near the cut-back (about 11.6 s into P4's clip), bursting along the goal line. If players copy it and the model calls it a turn, they lose points for an extra action
 - `ml/pro_actions.py` must return the same four actions and times as P4's scenario JSON (read them from it rather than copying, so they can't drift)
 
 ## To do: update `recording_protocol.md` (before recording; not applied yet)
