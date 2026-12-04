@@ -126,6 +126,77 @@ The player picks a level before an attempt instead of a boys/girls option: kick 
 - P4's scoring is unchanged (full power marks at volley 80, ground_shot 50).
 - Frontend (at the hackathon): a level picker on the start screen; show the level on the leaderboard.
 
+## Frontend guide: using the backend
+
+The exact formats are in sections 3 and 5 of the shared contract. This adds how the backend behaves. `backend/live/debug.html` is a small working example of everything here, and `http://localhost:8000/docs` lets you try the HTTP routes.
+
+### Run it without the sensor
+
+Needs Python 3.11 or newer. Run from the project folder in PowerShell (setup, hotspot and firewall steps: `backend/live/README.md`):
+```powershell
+$env:ACTION_MODEL="stub"; .venv\Scripts\python -m backend.live.server    # terminal 1
+.venv\Scripts\python sensors/tools/fake_foot.py --foot R                 # terminal 2
+```
+The stub is a simple stand-in model. The real model correctly ignores the fake kicks, so without the stub every attempt scores 0. Scores with the stub are low because the kicks come at random times.
+
+### Connecting
+
+- Use `http://<host>:8000` and `ws://<host>:8000/ws`. Take the host from `location.hostname`, not a fixed `localhost`, so phones on the hotspot work too.
+- The backend has no HTTPS. A page served over `https://` can't connect to it.
+- Any origin is allowed (CORS), so a dev server on another port works.
+- The browser never sends anything on `/ws`. If it closes, reconnect after about 1 s.
+
+### HTTP routes
+
+| Route | Returns |
+|---|---|
+| `GET /scenarios` | List of `{id, title, match, player: {name, team}, duration_s}`, for a menu |
+| `GET /scenarios/{id}` | The full scenario, with `frames` and `pro_actions`. 404 if unknown |
+| `POST /session/start` | `{"ok": true}`, and the countdown starts |
+| `GET /leaderboard` | Top 10, best first: `[{"player_name": "Asha", "scenario_id": "mbappe_volley", "total": 55, "level": "advanced"}]` |
+| `GET /health` | `{"model": "ml", "state": "idle", "bad_packets": 0, "packet_rate": 20.0, "received": 71, "dropped": 0, "last_packet_age_s": 0.03}` |
+| `GET /debug/tips` | Up to 3 coaching tips (strings) for the last attempt, `[]` unless the state is `result`. **Not part of the shared contract:** agree with P3 before relying on it |
+
+- `POST /session/start` errors: 404 unknown scenario, 409 someone is already playing, 422 bad `player_name` (1 to 30 characters) or `level`. `detail` is a string for 404 and 409, but a list for 422.
+- The leaderboard keeps the best score per player name, scenario and level, so one player can appear several times.
+- No sensor data: `last_packet_age_s` is `null` or above 2. Normal `packet_rate` is about 20.
+- `model` is `ml` for the real model. Anything starting with `stub` is the stand-in.
+
+### One attempt, in order
+
+1. `POST /session/start`. The first `countdown` message can arrive before the reply.
+2. `state: countdown` with `seconds_left` 3, 2, 1.
+3. `state: attempt`, then again every second as `seconds_left` falls. **The first one is t = 0:** start the animation clock there, and don't restart it on the later ones.
+4. `action` messages, during the attempt only.
+5. `state: result`, then straight after it `score`.
+
+- The state stays `result` until the next start. `idle` means nobody has played since the server started, or an attempt failed (no `score` is sent).
+- There is one player at a time, and every open page gets the same messages.
+- A page opened mid-game gets the current state at once, but not earlier actions or scores.
+- Each movement is sent once, when first detected. If the backend then corrects its type or power, only the score uses the correction.
+- `accel_mag` is in g: about 1 when standing still. `debug.html` draws it from 0 to 16.
+- `total` is 0 to 100: `sequence` up to 50, `timing` up to 30, `power` up to 20. An action's `power` is 0 to 100, or `null` for touches and turns.
+
+### Drawing a scenario
+
+- Pitch is 120 × 80. **y = 0 is the top edge and y grows downwards.** The attack goes left to right, to the goal at x = 120, centred on y = 40.
+- Frames are 0.1 s apart, so the frame at time `t` is `frames[Math.min(Math.floor(t * 10), frames.length - 1)]`. Blend between frames for smooth movement.
+- Player ids and their order are the same in every frame. `a1` is the pro (`is_target`). The other players have no names.
+- Not all 22 players are there: Messi has 17, Mbappé 21.
+- The last 2 s are frozen on purpose, so a late player can still score.
+- Positions are StatsBomb data, with the movement between events reconstructed. Credit StatsBomb on screen.
+
+| Scenario | Length | Pro's actions |
+|---|---|---|
+| `messi_gvardiol` | 16.0 s | touch 1.5 s, turn 8.7 s, turn 10.1 s, ground_shot 12.89 s |
+| `mbappe_volley` | 9.3 s | volley 6.43 s |
+
+Read these from `pro_actions`; don't copy them into the code.
+
+### Audio cues
+
+The player is moving and can't watch the screen, so each move has to be called out. `debug.html` beeps for the countdown and says each move 0.8 s before the pro's time. Browsers only allow sound after a click, so create the `AudioContext` in the Start button's handler.
+
 ## Tools that already exist (in `sensors/tools/`)
 
 ```bash
