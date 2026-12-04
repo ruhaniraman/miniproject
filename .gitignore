@@ -229,3 +229,6 @@ sensors/data/
 
 # Training recordings (shared via Google Drive, not GitHub)
 /data/
+
+# Match videos
+*.mp4
