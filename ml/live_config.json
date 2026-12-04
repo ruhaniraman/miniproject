@@ -1,0 +1,10 @@
+{
+  "port": 5005,
+  "thresholds": {
+    "touch": 0.5,
+    "turn": 0.5,
+    "ground_shot": 0.5,
+    "volley": 0.5
+  },
+  "refractory_ms": 300
+}
