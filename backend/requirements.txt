@@ -1,0 +1,6 @@
+-r ../ml/requirements.txt
+fastapi
+uvicorn
+websockets
+pytest
+httpx
