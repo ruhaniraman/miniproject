@@ -1,4 +1,7 @@
-"""Turn a prediction every 50 ms into one action per real movement."""
+"""Keep only the confident actions from the model.
+
+One kick is detected several times in a row; session.py merges those into one action.
+"""
 import json
 
 from backend.live.model import ROOT
@@ -11,7 +14,7 @@ DELAY_S = 0.115   # P2 measured: the model reports an action about this long aft
 def load_config():
     if CONFIG.exists():
         return json.loads(CONFIG.read_text(encoding="utf-8"))
-    return {"thresholds": dict.fromkeys(ACTIONS, 0.5), "refractory_ms": 300}
+    return {"thresholds": dict.fromkeys(ACTIONS, 0.5)}
 
 
 class Detector:
@@ -19,17 +22,14 @@ class Detector:
         config = config or load_config()
         self.model = model
         self.thresholds = config["thresholds"]
-        self.pause_s = config["refractory_ms"] / 1000
-        self.quiet_until = 0.0
 
     def detect(self, window, foot, now):
-        """Returns the new action, or None. "at" is when it happened, on the same clock as now."""
-        if window is None or now < self.quiet_until:
+        """Returns the detected action, or None. "at" is when it happened, on the same clock as now."""
+        if window is None:
             return None
         result = self.model.predict(window, foot)
         action = result["action"]
         if action not in ACTIONS or result["confidence"] < self.thresholds[action]:
             return None
-        self.quiet_until = now + self.pause_s   # the same kick stays in view for 400 ms
         return {"at": now - DELAY_S, "foot": foot, "action": action,
                 "confidence": round(result["confidence"], 2), "power": result["power"]}

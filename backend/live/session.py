@@ -6,6 +6,8 @@ import time
 from backend.scoring.score import score_attempt
 
 COUNTDOWN_S = 3
+MERGE_S = 0.5   # detections of the same movement closer than this are one action; tune with the real sensor
+SAME_KICK = {"volley": "shot", "ground_shot": "shot"}
 
 
 class Session:
@@ -18,6 +20,7 @@ class Session:
         self.seconds_left = 0
         self.started = 0.0
         self.actions = []
+        self.latest = {}   # newest action of each kind, and when it was last detected
         self.task = None
 
     @property
@@ -29,18 +32,36 @@ class Session:
         if self.busy:
             return False
         self.actions = []
+        self.latest = {}
+        self.started = time.monotonic() + COUNTDOWN_S   # so anything before GO has a negative t
         self._set("countdown", COUNTDOWN_S)
         self.task = asyncio.create_task(self._run(scenario, player))
         return True
 
     def add_action(self, hit):
-        """Takes an action from the Detector. Anything outside the attempt doesn't count."""
-        t = round(hit["at"] - self.started, 2)
-        if self.state != "attempt" or t < 0:
+        """Takes a detection: either part of a movement we already have, or a new action."""
+        if not self.busy:
             return
+        kind = SAME_KICK.get(hit["action"], hit["action"])
+        last = self.latest.get(kind)
+        if last and hit["at"] - last["seen"] <= MERGE_S:
+            self._merge(last["action"], hit)
+            if last["action"]["t"] >= 0:      # a movement from before GO must not keep absorbing new ones
+                last["seen"] = hit["at"]
+            return
+        t = round(hit["at"] - self.started, 2)
         action = {"t": t, **{k: hit[k] for k in ("foot", "action", "confidence", "power")}}
-        self.actions.append(action)
-        self.send({"type": "action", **action})
+        self.latest[kind] = {"action": action, "seen": hit["at"]}
+        if t >= 0:                            # before GO: remembered above, but not shown or scored
+            self.actions.append(action)
+            self.send({"type": "action", **action})
+
+    @staticmethod
+    def _merge(action, hit):
+        """Keep the first time, the most confident label and the highest power."""
+        if hit["confidence"] > action["confidence"]:
+            action.update(action=hit["action"], confidence=hit["confidence"])
+        action["power"] = max((p for p in (action["power"], hit["power"]) if p is not None), default=None)
 
     def state_message(self):
         return {"type": "state", "state": self.state, "seconds_left": self.seconds_left}

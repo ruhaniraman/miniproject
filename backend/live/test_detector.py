@@ -6,9 +6,10 @@ import pytest
 from backend.live.detector import Detector
 from backend.live.listener import FootStream
 from backend.live.model import StubModel
+from backend.live.session import Session
 from sensors.tools.fake_foot import SyntheticFoot
 
-CONFIG = {"thresholds": {"touch": 0.5, "turn": 0.5, "ground_shot": 0.5, "volley": 0.7}, "refractory_ms": 300}
+CONFIG = {"thresholds": {"touch": 0.5, "turn": 0.5, "ground_shot": 0.5, "volley": 0.7}}
 
 
 class Says:
@@ -25,15 +26,11 @@ def test_only_confident_real_actions_are_sent(action, confidence, sent):
     assert (Detector(Says(action, confidence), CONFIG).detect("window", "R", 1.0) is not None) == sent
 
 
-def test_pause_after_an_action():
-    d = Detector(Says("touch"), CONFIG)
-    hits = [t for t in (1.0, 1.05, 1.25, 1.35, 1.4) if d.detect("window", "R", t)]
-    assert hits == [1.0, 1.35]
-
-
-def test_each_fake_kick_is_detected_once():
+def test_each_fake_kick_becomes_one_action():
     foot, stream, detector = SyntheticFoot("R", 2, random.Random(1)), FootStream(), Detector(StubModel(), CONFIG)
-    kicks, hits = [], []
+    session = Session(lambda message: None, None)
+    session.state = "attempt"                   # started at 0
+    kicks, detections = [], 0
     for i in range(1200):                      # one minute
         was_kicking, since = foot.kick_t, foot.t_since_kick
         packet = json.loads(foot.next_packet())
@@ -43,6 +40,9 @@ def test_each_fake_kick_is_detected_once():
         stream.add(packet["seq"], packet["samples"], i * 0.05)
         hit = detector.detect(stream.window(), "R", i * 0.05)
         if hit:
-            hits.append(hit["at"])
+            detections += 1
+            session.add_action(hit)
+    hits = [a["t"] for a in session.actions]
+    assert detections > len(kicks)             # so this really tests the merging
     assert len(kicks) > 20 and len(hits) == len(kicks)
     assert all(abs(h - k) < 0.2 for h, k in zip(hits, kicks))
