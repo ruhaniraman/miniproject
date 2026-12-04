@@ -21,6 +21,25 @@ export interface Moment {
   difficulty: number // 1 to 5, placeholder
   /** Placeholder moves for moments with no scenario yet. Playable moments use pro_actions. */
   sampleMoves?: string[]
+  play?: PlayInfo
+}
+
+export type KitId = 'ARG' | 'CRO' | 'FRA'
+
+/** What the Pre-match and Game screens need beyond the scenario JSON. */
+export interface PlayInfo {
+  pill: string               // "2022 · Semi-final · 69'"
+  scoreLine: string          // score when the moment starts, for Pre-match
+  flags: [FlagCode, FlagCode]
+  shirt: number
+  /** Score bug: attack and defence teams, score before the moment, match clock at t = 0 (seconds). */
+  attack: KitId
+  defend: KitId
+  /** Which side of the score bug is the home team (left). */
+  home: 'attack' | 'defend'
+  scoreBefore: [number, number] // [home, away]
+  clockStart: number
+  tip: string
 }
 
 export const YEARS = [1986, 1998, 2006, 2010, 2014, 2018, 2022] as const
@@ -38,6 +57,11 @@ export const MOMENTS: Moment[] = [
     detailMeta: 'Argentina 3–0 Croatia · 13 Dec 2022 · Semi-final', flag: 'ARG', minute: "69'",
     art: { run: 'M20 70 C 60 72, 80 60, 92 66 C 104 72, 112 58, 124 48', end: [124, 48] },
     radar: radar(0.9, 0.8, 0.7, 0.6, 0.08, 0.85), difficulty: 4,
+    play: {
+      pill: "2022 · Semi-final · 69'", scoreLine: 'Argentina 2–0 Croatia', flags: ['ARG', 'CRO'], shirt: 10,
+      attack: 'ARG', defend: 'CRO', home: 'attack', scoreBefore: [2, 0], clockStart: 68 * 60 + 40,
+      tip: 'stay light on your feet. The two turns come close together, then hit the cut-back along the ground.',
+    },
   },
   {
     key: 'mbappe_volley', scenarioId: 'mbappe_volley', year: 2022, tournament: 'FIFA World Cup',
@@ -45,6 +69,11 @@ export const MOMENTS: Moment[] = [
     detailMeta: 'Argentina 3–3 France · 18 Dec 2022 · Final', flag: 'FRA', minute: "81'",
     art: { run: 'M70 40 C 90 44, 110 50, 124 46 L 142 48', end: [142, 48] },
     radar: radar(0.2, 0.1, 0.5, 0.1, 0.95, 0.6), difficulty: 3,
+    play: {
+      pill: "2022 · Final · 81'", scoreLine: 'Argentina 2–1 France', flags: ['ARG', 'FRA'], shirt: 10,
+      attack: 'FRA', defend: 'ARG', home: 'defend', scoreBefore: [2, 1], clockStart: 80 * 60 + 25,
+      tip: 'watch the ball drop, then swing your whole leg through it. One clean, hard volley.',
+    },
   },
   {
     key: 'dimaria_final', year: 2022, tournament: 'FIFA World Cup',
@@ -77,3 +106,6 @@ export const MOMENTS: Moment[] = [
 ]
 
 export const momentsForYear = (year: number) => MOMENTS.filter(m => m.year === year)
+
+export const momentByScenario = (id: string | undefined) => MOMENTS.find(m => m.scenarioId === id)
+export const playableMoments = () => MOMENTS.filter(m => m.scenarioId)

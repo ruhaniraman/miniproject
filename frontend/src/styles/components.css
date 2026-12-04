@@ -62,8 +62,11 @@
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;font-size:22px}
 .pill--primary{background:var(--lime);color:var(--navy);font-weight:800}
 .pill--secondary{border:2px solid var(--outline);color:var(--chip-text);font-weight:700}
-.pill--prominent{background:linear-gradient(90deg,var(--lime),var(--lime-2));box-shadow:0 0 24px rgba(184,240,30,.45);border-radius:999px;padding:10px 22px}
-.pill__enter{width:28px;height:28px;border-radius:50%;border:2px solid var(--navy);display:inline-flex;align-items:center;justify-content:center;font-family:Inter;font-size:14px}
+.pill--round{border-radius:999px;padding:8px 22px 8px 10px;gap:10px;font-size:20px;font-weight:800;white-space:nowrap}
+.pill--round.pill--primary{background:linear-gradient(90deg,var(--lime),var(--lime-2));box-shadow:0 0 24px rgba(184,240,30,.45)}
+.pill__key{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:Inter;font-size:12px;font-weight:600;text-transform:none}
+.pill--primary .pill__key{background:var(--navy);color:var(--lime)}
+.pill--secondary .pill__key{border:2px solid #fff;color:#fff}
 .pill:disabled{opacity:.45;cursor:not-allowed}
 
 /* StatTile */

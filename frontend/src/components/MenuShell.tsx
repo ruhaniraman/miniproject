@@ -8,7 +8,7 @@ import { KeyHints, type KeyHintProps } from './KeyHint'
 import { Tabs, type TabId } from './Tabs'
 
 interface MenuShellProps {
-  activeTab: TabId
+  activeTab?: TabId
   title: ReactNode
   titleIcon?: ReactNode
   backTo?: string

@@ -14,7 +14,7 @@ const TABS: { id: TabId; label: string; to: string }[] = [
 export const TRAINING_DONE_KEY = 'dribbl.trainingDone'
 
 /** White tab bar; the active tab is navy with white text. */
-export function Tabs({ active }: { active: TabId }) {
+export function Tabs({ active }: { active?: TabId }) {
   const trainingDone = localStorage.getItem(TRAINING_DONE_KEY) === '1'
   return (
     <nav className="tabs cond">
