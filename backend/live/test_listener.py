@@ -61,7 +61,7 @@ def test_reboot_starts_fresh():
 
 def test_bad_packets_and_left_foot_do_no_harm():
     got = []
-    listener = SensorListener(got.append)
+    listener = SensorListener(lambda foot, stream: got.append(foot))
     for bad in (b"hello", b"\xff", b"[]", b'{"foot": "R"}', b'{"foot": [], "seq": 1}',
                 b'{"foot": "R", "seq": 1, "samples": [[1, 2]]}',
                 b'{"foot": "R", "seq": 1, "samples": [[1, NaN, 0, 0, 0, 0, 0]]}'):

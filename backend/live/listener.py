@@ -71,7 +71,7 @@ class FootStream:
 
 
 class SensorListener(asyncio.DatagramProtocol):
-    """Parses packets and calls on_packet(foot) after each good one."""
+    """Parses packets and calls on_packet(foot, stream) after each good one."""
 
     def __init__(self, on_packet=None):
         self.feet = {"R": FootStream()}   # only the right leg has a sensor; other feet are ignored
@@ -94,7 +94,7 @@ class SensorListener(asyncio.DatagramProtocol):
             self.bad_packets += 1         # anyone on the hotspot can send to this port
             return
         if stream.add(seq, samples, time.monotonic()) and self.on_packet:
-            self.on_packet(packet["foot"])
+            self.on_packet(packet["foot"], stream)
 
 
 async def start_listener(on_packet=None, host="0.0.0.0", port=PORT):
