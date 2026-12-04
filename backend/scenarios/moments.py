@@ -1,7 +1,7 @@
 """Hand-written settings for our two moments.
 
 Times called `at` are seconds into the half, same clock as StatsBomb.
-StatsBomb logs no turns, so turn times marked TODO must be read off the match video.
+StatsBomb logs no turns, so turn times are read off real-time match video.
 """
 
 MESSI_TOUCH = 35.052 + 23 * 60  # Messi receives the ball
@@ -20,8 +20,8 @@ MOMENTS = {
         "anchors": [(MESSI_TOUCH + 3.314, 93.0, 66.5)],
         "pro_actions": [
             {"at": MESSI_TOUCH, "action": "touch", "foot": "L"},
-            {"at": MESSI_TOUCH + 7.0, "action": "turn", "foot": "L"},  # TODO time from video
-            {"at": MESSI_TOUCH + 8.7, "action": "turn", "foot": "L"},  # TODO time from video
+            {"at": MESSI_TOUCH + 7.2, "action": "turn", "foot": "L"},  # to his right (clockwise from above)
+            {"at": MESSI_TOUCH + 8.6, "action": "turn", "foot": "L"},  # to his left (anticlockwise)
             {"at": MESSI_TOUCH + 11.395, "action": "ground_shot", "foot": "R"},  # the cut-back
         ],
     },
