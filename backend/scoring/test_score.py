@@ -34,7 +34,13 @@ def test_late_volley_is_partial():
 
 
 def test_wrong_action_scores_nothing():
-    assert score_attempt(VOLLEY, [act(6.4, "ground_shot", 90)])["total"] == 0
+    assert score_attempt(VOLLEY, [act(6.4, "turn")])["total"] == 0
+
+
+def test_wrong_shot_type_gets_half():
+    assert score_attempt(VOLLEY, [act(6.4, "ground_shot", 90)])["total"] == 50
+    both = [act(6.3, "ground_shot", 90), act(6.4, "volley", 90)]
+    assert score_attempt(VOLLEY, both)["total"] > 50  # the real volley is the one that counts
 
 
 def test_weak_shot_only_loses_power():
