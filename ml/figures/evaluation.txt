@@ -1,22 +1,22 @@
-5-fold over reps, ONE person, variant guarded, people ['manosh']
+leave-one-person-out, variant guarded, people ['eesha', 'elsa', 'manosh', 'ruhani']
 
               precision    recall  f1-score   support
 
-        idle       0.98      1.00      0.99       165
-         run       1.00      0.99      1.00       162
-       touch       0.90      0.90      0.90        10
-        turn       1.00      0.90      0.95        10
- ground_shot       1.00      0.90      0.95        10
-      volley       1.00      1.00      1.00        10
+        idle       0.81      1.00      0.89      1080
+         run       0.98      0.68      0.81       721
+       touch       0.79      0.72      0.76       156
+        turn       1.00      0.88      0.94       163
+ ground_shot       0.66      0.69      0.67       160
+      volley       0.84      0.76      0.80       166
 
-    accuracy                           0.99       367
-   macro avg       0.98      0.95      0.96       367
-weighted avg       0.99      0.99      0.99       367
+    accuracy                           0.84      2446
+   macro avg       0.85      0.79      0.81      2446
+weighted avg       0.86      0.84      0.84      2446
 
              idle  run  touch  turn  ground_shot  volley
-idle          165    0      0     0            0       0
-run             1  161      0     0            0       0
-touch           1    0      9     0            0       0
-turn            1    0      0     9            0       0
-ground_shot     0    0      1     0            9       0
-volley          0    0      0     0            0      10
+idle         1080    0      0     0            0       0
+run           218  492     11     0            0       0
+touch          12    7    113     0           24       0
+turn           18    1      0   144            0       0
+ground_shot     8    0     17     0          111      24
+volley          4    0      2     0           34     126

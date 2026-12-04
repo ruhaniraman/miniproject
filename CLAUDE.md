@@ -69,8 +69,10 @@ The full task list and prompt for each role is in the team's build-plan doc. Thi
 model = ActionModel.load("model.joblib")
 result = model.predict(window, "R")   # window: numpy (200, 6) = last 400 ms, columns ax, ay, az, gx, gy, gz
 # -> {"action": "volley", "confidence": 0.91, "power": 74}
+result = model.predict(window, "R", level="beginner")   # optional: "beginner" | "intermediate" (default) | "advanced"
 ```
 Actions: `idle`, `run`, `touch`, `turn`, `ground_shot`, `volley`. `power` 0–100 for shots, else `None`. Must run in < 10 ms.
+`level` changes **only `power`**, never the action or confidence (see "Power levels" below). An unknown level raises `ValueError`.
 
 ### 3. Scenario JSON (P4 → P3 → frontend), files `backend/scenarios/data/<id>.json`
 ```json
@@ -97,7 +99,8 @@ result = score_attempt(scenario, user_actions)
 Scoring **ignores the `foot` field** (the player only wears a right-leg sensor; Messi is left-footed).
 
 ### 5. Backend HTTP + WebSocket (P3 → frontend), port 8000
-- `GET /scenarios`, `GET /scenarios/{id}`, `POST /session/start {"scenario_id", "player_name"}`, `GET /leaderboard`, `GET /health`
+- `GET /scenarios`, `GET /scenarios/{id}`, `POST /session/start {"scenario_id", "player_name", "level"}`, `GET /leaderboard`, `GET /health`
+- `level` is optional: `"beginner"`, `"intermediate"` or `"advanced"`, default `"intermediate"`. The backend passes it to `model.predict(..., level=...)`; each leaderboard entry includes it.
 - WebSocket `/ws`:
 ```json
 {"type": "state", "state": "idle|countdown|attempt|result", "seconds_left": 3}
@@ -106,6 +109,22 @@ Scoring **ignores the `foot` field** (the player only wears a right-leg sensor; 
 {"type": "score", "total": 78, "breakdown": {"sequence": 45, "timing": 20, "power": 13}}
 ```
 `t` = seconds since the attempt started. `sensor` is sent 20 times a second. Only `touch`, `turn`, `ground_shot`, `volley` are sent as actions.
+
+## Power levels (agreed 4 December 2026)
+
+The player picks a level before an attempt instead of a boys/girls option: kick strength varies more between people than between groups. Power comes from the leg's swing speed (°/s) on a straight line through two points:
+
+| Level | Power 10 at | Power 95 at | Volley full marks (power 80) | Ground shot full marks (power 50) | Fits |
+|---|---|---|---|---|---|
+| `beginner` | 500 °/s | 900 °/s | 829 °/s | 688 °/s | gentle or new players |
+| `intermediate` (default) | 500 °/s | 1100 °/s | 994 °/s | 782 °/s | most players |
+| `advanced` | 500 °/s | 1300 °/s | 1159 °/s | 876 °/s | strong kickers |
+
+- Numbers come from 4 team members' recorded shots: at the matching level, each person's hardest volleys reach full marks.
+- Below 500 °/s every level shares one line (0 at rest, 10 at 500), so an easier level never scores lower.
+- The numbers live in `ml/power.py` (`LEVEL_HIGH_SPEED`), not in `model.joblib`: changing them needs no retraining. Tests: `python ml/test_power_levels.py`.
+- P4's scoring is unchanged (full power marks at volley 80, ground_shot 50).
+- Frontend (at the hackathon): a level picker on the start screen; show the level on the leaderboard.
 
 ## Tools that already exist (in `sensors/tools/`)
 
