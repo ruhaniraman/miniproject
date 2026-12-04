@@ -8,7 +8,10 @@ Straight line through two points: the 5th percentile of recorded shots scores 10
 """
 import numpy as np
 
-from features import SMOOTH, swing_phases
+try:                                # as a package (backend)
+    from .features import SMOOTH, swing_phases
+except ImportError:                 # run from inside ml/
+    from features import SMOOTH, swing_phases
 
 SHOTS = ["ground_shot", "volley"]
 LOW_PCT, HIGH_PCT, LOW_SCORE, HIGH_SCORE = 5, 95, 10, 95
