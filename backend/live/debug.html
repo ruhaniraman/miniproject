@@ -25,6 +25,7 @@
 <h2>Your actions</h2>
 <ol id="actions"></ol>
 <h2 id="score"></h2>
+<ul id="tips"></ul>
 <h2>Leaderboard</h2>
 <ol id="board"></ol>
 <p id="health"></p>
@@ -87,6 +88,12 @@ async function showPro() {
   $("pro").textContent = pro.map(a => `${a.action} at ${a.t} s`).join(", ");
 }
 
+async function showTips() {
+  const tips = await getJson("/debug/tips");
+  $("tips").replaceChildren();
+  for (const tip of tips) addLine($("tips"), tip);
+}
+
 async function showBoard() {
   const rows = await getJson("/leaderboard");
   $("board").replaceChildren();
@@ -107,13 +114,18 @@ const handle = {
     playCues(m);
     $("state").textContent = m.state + (m.seconds_left ? `: ${m.seconds_left}` : "");
     if (m.state === "result") $("error").textContent = "";
-    if (m.state === "countdown") { $("actions").replaceChildren(); $("score").textContent = ""; }
+    if (m.state === "countdown") {
+      $("actions").replaceChildren();
+      $("tips").replaceChildren();
+      $("score").textContent = "";
+    }
   },
   sensor(m) { $("accel").value = m.accel_mag; },
   action(m) { addLine($("actions"), `${m.t} s: ${m.action}` + (m.power === null ? "" : `, power ${m.power}`)); },
   score(m) {
     const b = m.breakdown;
     $("score").textContent = `Score ${m.total} (sequence ${b.sequence}, timing ${b.timing}, power ${b.power})`;
+    showTips();
     showBoard();
   },
 };

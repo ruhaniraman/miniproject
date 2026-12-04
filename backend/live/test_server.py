@@ -31,6 +31,7 @@ def test_play_and_leaderboard(client):
         assert client.post("/session/start", json=body).status_code == 409
         while ws.receive_json()["type"] != "score":
             pass
+    assert client.get("/debug/tips").json()[0].startswith("We didn't detect any moves")
     assert client.get("/leaderboard").json() == [{"player_name": "Eesha", "scenario_id": "short", "total": 0}]
 
 

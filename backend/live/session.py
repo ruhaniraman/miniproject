@@ -19,6 +19,7 @@ class Session:
         self.state = "idle"
         self.seconds_left = 0
         self.started = 0.0
+        self.scenario = None
         self.actions = []
         self.latest = {}   # newest action of each kind, and when it was last detected
         self.task = None
@@ -31,6 +32,7 @@ class Session:
         """Start an attempt in the background. Returns False if someone is already playing."""
         if self.busy:
             return False
+        self.scenario = scenario
         self.actions = []
         self.latest = {}
         self.started = time.monotonic() + COUNTDOWN_S   # so anything before GO has a negative t

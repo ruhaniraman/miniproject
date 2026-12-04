@@ -71,6 +71,13 @@ async def debug_page():
     return FileResponse(Path(__file__).parent / "debug.html")
 
 
+@app.get("/debug/tips", include_in_schema=False)
+async def debug_tips():
+    """Only for debug.html; not part of the shared contract."""
+    from backend.live.tips import get_tips   # here, so a change in P4's matching can't stop the server
+    return get_tips(session.scenario, session.actions) if session.state == "result" else []
+
+
 @app.get("/scenarios")
 async def list_scenarios():
     """Short version for a menu; frames and actions come from /scenarios/{id}."""
