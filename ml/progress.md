@@ -21,7 +21,7 @@ Pilot results (ONE person): 37/40 actions on held-out reps; 112/120 in a held-ou
 - [x] Run `python ml/live_test.py` with the **real sensor**, a few of each action
 - [x] Review `recording_protocol.md`: touch style wording, both turn directions, harder running
 - [x] Agree Messi's turn directions with P4: first turn right (clockwise), second **left** (anticlockwise), seen from above
-- [ ] Commit the `.gitignore` edit (`data/`): it is yours and still uncommitted. Change it to `/data/` first, or it also hides `backend/scenarios/data/`
+- [x] Commit the `.gitignore` edit (`data/`): it is yours and still uncommitted. Change it to `/data/` first, or it also hides `backend/scenarios/data/`
 
 ## Real-sensor test, 4 December 2026 (Manosh + 2 others)
 
