@@ -20,7 +20,7 @@ Pilot results (ONE person): 37/40 actions on held-out reps; 112/120 in a held-ou
 - [x] Look at `figures/windows_*.png`, `figures/confusion_matrix.png`, `figures/top_features.png`
 - [x] Run `python ml/live_test.py` with the **real sensor**, a few of each action
 - [x] Review `recording_protocol.md`: touch style wording, both turn directions, harder running
-- [ ] Agree Messi's turn directions with P4
+- [x] Agree Messi's turn directions with P4: first turn right (clockwise), second **left** (anticlockwise), seen from above
 - [ ] Commit the `.gitignore` edit (`data/`): it is yours and still uncommitted. Change it to `/data/` first, or it also hides `backend/scenarios/data/`
 
 ## Real-sensor test, 4 December 2026 (Manosh + 2 others)
@@ -48,7 +48,7 @@ fix that; varied volleys can. A power toggle changes the score only, not detecti
 
 ## To do: from the real-sensor test
 
-- [ ] Volley: save a recording of failing volleys and check whether they come out as ground_shot or idle
+- [ ] Volley: save a recording of failing volleys and check whether they come out as ground_shot or idle (with half credit, ground_shot still costs half the marks)
 - [ ] Volley: record more from everyone, soft / normal / hard, each from standing and after a short walk-in
 - [ ] Ground shot: record hard ones too, so speed alone can't separate them from volleys
 - [ ] Turn: record 20 left and 20 right per person
@@ -57,8 +57,30 @@ fix that; varied volleys can. A power toggle changes the score only, not detecti
 - [ ] Power: if still unfair, choose a boys/girls toggle or a per-player calibration (3 hard kicks; suggested, since strength varies within each group)
 - [ ] Power: **team decision first.** Either option needs a player setting: not in `predict(window, foot)` or `POST /session/start` (shared contract); P3 and frontend affected
 - [ ] P4: their full-power targets (volley 80, ground_shot 50) assume Manosh's scale; agree any change together
-- [ ] Turn: one turn was counted twice, 350 ms apart; try `refractory_ms` 500
+- [ ] Turn: one turn was counted twice, 350 ms apart; try `refractory_ms` 500 (Messi's turns are 1.4 s apart, so that's safe)
+- [ ] Real-sensor test of the full Messi sequence: does the quarter turn before the cut-back show up as an extra `turn`?
 - [ ] Strap the power supply and tape the plug (USB came out on a ground shot)
+
+## Agreed with P4
+
+`messi_gvardiol` pro actions (turn times from real-time video, about ±0.2 s; directions are notes only, not in the JSON):
+
+| Scenario time | Action | Direction |
+|---|---|---|
+| 1.5 s | touch | - |
+| 8.7 s | turn | right (clockwise) |
+| 10.1 s | turn | **left** (anticlockwise) |
+| 12.89 s | ground_shot (cut-back) | - |
+
+`mbappe_volley`: one volley at 6.43 s, checked by P4.
+
+Scoring: a shot at the right moment with the wrong shot type (volley vs ground_shot) gets **half** marks, not zero.
+
+What this means for P2:
+- The left turn is in the Messi moment itself, so it can't be avoided: recording left turns is top priority
+- Half credit softens volley-called-ground_shot, but volleys must still be recognised for full marks
+- Messi also makes a quarter turn left about 0.4 s before the cut-back, as he bursts along the goal line. If players copy it and the model calls it a turn, they lose points for an extra action
+- `ml/pro_actions.py` must return the same four actions and times as P4's scenario JSON (read them from it rather than copying, so they can't drift)
 
 ## To do: update `recording_protocol.md` (before recording; not applied yet)
 
@@ -68,7 +90,7 @@ fix that; varied volleys can. A power toggle changes the score only, not detecti
 - [ ] Volley: more variety, soft / normal / hard, standing and walk-in, from everyone
 - [ ] Decide: real ball on the day? If yes, record about half of the touches and shots with a ball
 - [ ] Decide: if time is short, 20 reps per action instead of 40, but keep all 3 people
-- [ ] P4: Messi's turn times (8.5 s, 10.2 s) are still `TODO time from video` in `moments.py`
+- [x] P4: Messi's turn times timed from video (P4 committed locally, not pushed yet)
 
 ## To do: recording (3 new people)
 
