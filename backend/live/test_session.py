@@ -46,11 +46,11 @@ def test_full_attempt():
     assert [m for m in sent if m["type"] == "action"] == [
         {"type": "action", "t": 0.2, "foot": "R", "action": "volley", "confidence": 0.9, "power": 90}]
     assert sent[-1] == {"type": "score", "total": 100, "breakdown": {"sequence": 50, "timing": 30, "power": 20}}
-    assert saved == [("Eesha", "test", 100)]
+    assert saved == [("Eesha", "test", 100, "intermediate")]
 
 
 def test_doing_nothing_scores_zero():
-    assert play(SCENARIO, lambda session: None)[2] == [("Eesha", "test", 0)]
+    assert play(SCENARIO, lambda session: None)[2] == [("Eesha", "test", 0, "intermediate")]
 
 
 def test_a_crash_frees_the_session():

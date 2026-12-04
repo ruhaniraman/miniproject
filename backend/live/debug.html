@@ -14,6 +14,11 @@
 <h1>Debug page</h1>
 <form id="form">
   <select id="scenario" aria-label="Scenario"></select>
+  <select id="level" aria-label="Power level">
+    <option>beginner</option>
+    <option selected>intermediate</option>
+    <option>advanced</option>
+  </select>
   <input id="player" aria-label="Player name" placeholder="Player name" required maxlength="30">
   <button>Start</button>
 </form>
@@ -97,7 +102,7 @@ async function showTips() {
 async function showBoard() {
   const rows = await getJson("/leaderboard");
   $("board").replaceChildren();
-  for (const r of rows) addLine($("board"), `${r.player_name}: ${r.total} (${r.scenario_id})`);
+  for (const r of rows) addLine($("board"), `${r.player_name}: ${r.total} (${r.scenario_id}, ${r.level})`);
 }
 
 async function showHealth() {
@@ -138,7 +143,8 @@ function connect() {
 
 $("form").onsubmit = async e => {
   e.preventDefault();
-  const body = JSON.stringify({ scenario_id: $("scenario").value, player_name: $("player").value });
+  const body = JSON.stringify({
+    scenario_id: $("scenario").value, player_name: $("player").value, level: $("level").value });
   audio ??= new AudioContext();   // browsers only allow sound after a click
   const before = cues;
   cues = pro;                     // set first: the countdown can start before the reply arrives

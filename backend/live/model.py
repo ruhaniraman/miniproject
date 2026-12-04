@@ -7,10 +7,13 @@ import importlib
 import logging
 import os
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 
 ROOT = Path(__file__).parents[2]
+Level = Literal["beginner", "intermediate", "advanced"]   # how hard you must kick for full power
+DEFAULT_LEVEL = "intermediate"
 MODEL_FILES = [ROOT / "ml" / "model.joblib", ROOT / "model.joblib"]
 
 
@@ -23,7 +26,7 @@ def peak_in_middle(values):
 class StubModel:
     """Same interface as P2's ActionModel (shared contract, section 2), using fixed thresholds."""
 
-    def predict(self, window, foot):
+    def predict(self, window, foot, level=DEFAULT_LEVEL):   # its power is made up, so level changes nothing
         # Only react while the peak is mid-window, when the whole movement has arrived.
         accel = peak_in_middle(np.linalg.norm(window[:, :3], axis=1))  # in g (standing still = 1)
         twist = peak_in_middle(np.abs(window[:, 5]))                   # spin around Z, in deg/s
@@ -43,7 +46,7 @@ def load_model():
         return StubModel(), "stub"
     try:
         model = importlib.import_module("ml.action_model").ActionModel.load(str(path))
-        result = model.predict(np.zeros((200, 6)), "R")       # fail now, not in the middle of a demo
+        result = model.predict(np.zeros((200, 6)), "R", level=DEFAULT_LEVEL)  # fail now, not in the middle of a demo
         if not {"action", "confidence", "power"} <= result.keys():
             raise ValueError(f"unexpected prediction {result}")
         return model, "ml"

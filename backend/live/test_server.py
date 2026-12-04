@@ -1,3 +1,6 @@
+import sqlite3
+from contextlib import closing
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -24,7 +27,7 @@ def test_scenarios_and_health(client):
 
 
 def test_play_and_leaderboard(client):
-    body = {"scenario_id": "short", "player_name": " Eesha "}
+    body = {"scenario_id": "short", "player_name": " Eesha ", "level": "beginner"}
     with client.websocket_connect("/ws") as ws:
         assert ws.receive_json()["type"] == "state"
         assert client.post("/session/start", json=body).json() == {"ok": True}
@@ -32,16 +35,27 @@ def test_play_and_leaderboard(client):
         while ws.receive_json()["type"] != "score":
             pass
     assert client.get("/debug/tips").json()[0].startswith("We didn't detect any moves")
-    assert client.get("/leaderboard").json() == [{"player_name": "Eesha", "scenario_id": "short", "total": 0}]
+    assert client.get("/leaderboard").json() == [{"player_name": "Eesha", "scenario_id": "short", "total": 0, "level": "beginner"}]
+    assert server.session.level == "beginner"
 
 
 def test_bad_start_requests(client):
     assert client.post("/session/start", json={"scenario_id": "nope", "player_name": "A"}).status_code == 404
     assert client.post("/session/start", json={"scenario_id": "short", "player_name": "  "}).status_code == 422
+    body = {"scenario_id": "short", "player_name": "A", "level": "nonsense"}
+    assert client.post("/session/start", json=body).status_code == 422
 
 
 def test_leaderboard_keeps_best_score(client):
     for total in (40, 90, 60):
-        leaderboard.save("A", "short", total)
-    leaderboard.save("B", "short", 70)
+        leaderboard.save("A", "short", total, "advanced")
+    leaderboard.save("B", "short", 70, "advanced")
     assert [(r["player_name"], r["total"]) for r in leaderboard.top()] == [("A", 90), ("B", 70)]
+
+
+def test_scores_from_before_levels_are_kept(client):
+    with closing(sqlite3.connect(leaderboard.DB)) as db, db:
+        db.execute("CREATE TABLE scores (player_name TEXT, scenario_id TEXT, total INTEGER)")
+        db.execute("INSERT INTO scores VALUES ('Old', 'short', 50)")
+    leaderboard.save("New", "short", 60, "beginner")
+    assert [(r["player_name"], r["level"]) for r in leaderboard.top()] == [("New", "beginner"), ("Old", "intermediate")]

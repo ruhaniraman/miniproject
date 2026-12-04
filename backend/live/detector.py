@@ -4,7 +4,7 @@ One kick is detected several times in a row; session.py merges those into one ac
 """
 import json
 
-from backend.live.model import ROOT
+from backend.live.model import DEFAULT_LEVEL, ROOT
 
 ACTIONS = ("touch", "turn", "ground_shot", "volley")   # idle and run are never sent
 CONFIG = ROOT / "ml" / "live_config.json"              # P2 tunes the thresholds here
@@ -23,11 +23,11 @@ class Detector:
         self.model = model
         self.thresholds = config["thresholds"]
 
-    def detect(self, window, foot, now):
+    def detect(self, window, foot, now, level=DEFAULT_LEVEL):
         """Returns the detected action, or None. "at" is when it happened, on the same clock as now."""
         if window is None:
             return None
-        result = self.model.predict(window, foot)
+        result = self.model.predict(window, foot, level=level)
         action = result["action"]
         if action not in ACTIONS or result["confidence"] < self.thresholds[action]:
             return None

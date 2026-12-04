@@ -16,7 +16,8 @@ class Says:
     def __init__(self, action, confidence=0.9):
         self.result = {"action": action, "confidence": confidence, "power": None}
 
-    def predict(self, window, foot):
+    def predict(self, window, foot, level):
+        self.level = level
         return self.result
 
 
@@ -24,6 +25,12 @@ class Says:
     ("idle", 1.0, False), ("run", 1.0, False), ("touch", 0.6, True), ("volley", 0.6, False), ("volley", 0.8, True)])
 def test_only_confident_real_actions_are_sent(action, confidence, sent):
     assert (Detector(Says(action, confidence), CONFIG).detect("window", "R", 1.0) is not None) == sent
+
+
+def test_level_reaches_the_model():
+    model = Says("volley")
+    Detector(model, CONFIG).detect("window", "R", 1.0, "beginner")
+    assert model.level == "beginner"
 
 
 def test_each_fake_kick_becomes_one_action():

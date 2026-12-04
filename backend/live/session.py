@@ -3,6 +3,7 @@ import asyncio
 import math
 import time
 
+from backend.live.model import DEFAULT_LEVEL
 from backend.scoring.score import score_attempt
 
 COUNTDOWN_S = 3
@@ -11,7 +12,7 @@ SAME_KICK = {"volley": "shot", "ground_shot": "shot"}
 
 
 class Session:
-    """send(message) goes to every browser. save(player, scenario_id, total) stores the score."""
+    """send(message) goes to every browser. save(player, scenario_id, total, level) stores the score."""
 
     def __init__(self, send, save):
         self.send = send
@@ -20,6 +21,7 @@ class Session:
         self.seconds_left = 0
         self.started = 0.0
         self.scenario = None
+        self.level = DEFAULT_LEVEL
         self.actions = []
         self.latest = {}   # newest action of each kind, and when it was last detected
         self.task = None
@@ -28,11 +30,12 @@ class Session:
     def busy(self):
         return self.state in ("countdown", "attempt")
 
-    def start(self, scenario, player):
+    def start(self, scenario, player, level=DEFAULT_LEVEL):
         """Start an attempt in the background. Returns False if someone is already playing."""
         if self.busy:
             return False
         self.scenario = scenario
+        self.level = level
         self.actions = []
         self.latest = {}
         self.started = time.monotonic() + COUNTDOWN_S   # so anything before GO has a negative t
@@ -88,7 +91,7 @@ class Session:
             result = score_attempt(scenario, self.actions)
             self._set("result")
             self.send({"type": "score", **result})
-            self.save(player, scenario["id"], result["total"])
+            self.save(player, scenario["id"], result["total"], self.level)
         finally:
             if self.busy:             # something failed: don't block the next player
                 self._set("idle")

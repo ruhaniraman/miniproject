@@ -9,7 +9,7 @@ GOOD = """
 class ActionModel:
     @classmethod
     def load(cls, path): return cls()
-    def predict(self, window, foot): return {"action": "run", "confidence": 1.0, "power": None}
+    def predict(self, window, foot, level): return {"action": "run", "confidence": 1.0, "power": None}
 """
 
 

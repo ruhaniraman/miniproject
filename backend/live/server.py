@@ -19,7 +19,7 @@ from pydantic import BaseModel, StringConstraints
 from backend.live import leaderboard
 from backend.live.detector import Detector
 from backend.live.listener import PORT, start_listener
-from backend.live.model import ROOT, load_model
+from backend.live.model import DEFAULT_LEVEL, ROOT, Level, load_model
 from backend.live.session import Session
 
 SCENARIOS = {}
@@ -44,7 +44,7 @@ async def lifespan(app):
     detector = Detector(model)
 
     def on_packet(foot, stream):                       # 20 times a second
-        hit = detector.detect(stream.window(), foot, time.monotonic())
+        hit = detector.detect(stream.window(), foot, time.monotonic(), session.level)
         if hit:
             session.add_action(hit)
         peak = max(math.hypot(*row[1:4]) for row in list(stream.rows)[-25:])
@@ -64,6 +64,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 class StartRequest(BaseModel):
     scenario_id: str
     player_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+    level: Level = DEFAULT_LEVEL
 
 
 @app.get("/", include_in_schema=False)
@@ -94,7 +95,7 @@ async def get_scenario(scenario_id: str):
 @app.post("/session/start")
 async def start_session(request: StartRequest):
     scenario = await get_scenario(request.scenario_id)
-    if not session.start(scenario, request.player_name):
+    if not session.start(scenario, request.player_name, request.level):
         raise HTTPException(409, "Someone is already playing")
     return {"ok": True}
 
