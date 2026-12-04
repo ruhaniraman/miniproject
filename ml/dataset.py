@@ -26,6 +26,7 @@ U32 = 2 ** 32                     # ESP32 micros() wraps here
 SEARCH_BEFORE_S = 2.5             # taps are late, so look mostly backwards
 SEARCH_AFTER_S = 0.3
 SMOOTH = 11                       # samples (22 ms): one noisy sample can't become the "peak"
+TURN_SMOOTH = 25                  # samples (50 ms), turns only: see peak_signal
 GAP_US = 4000                     # normal step is 2000 us; more than this = missing samples
 DOUBLE_TAP_S = 0.5
 MIN_PEAK_DIST_S = 1.0             # idle/run windows stay this far from any action peak
@@ -81,9 +82,11 @@ def smooth(x):
 def peak_signal(data, label):
     """The signal whose maximum marks the action. Kicks: forward leg swing (gz), because
     gyro magnitude picked the backswing or a body turn in 5 of 10 pilot touches.
-    Turns: gyro magnitude (so either rotation direction works)."""
+    Turns: twist speed about the shin, |gy| (so either direction works). Gyro magnitude
+    picked the step into the turn instead of the twist in 13 of 39 of one person's turns.
+    Smoothed over 50 ms so a short foot-landing spike on gy can't win over the twist."""
     if label == "turn":
-        return smooth(np.linalg.norm(data[:, 3:6], axis=1))
+        return np.convolve(np.abs(data[:, 4]), np.ones(TURN_SMOOTH) / TURN_SMOOTH, mode="same")
     return smooth(data[:, 5])
 
 

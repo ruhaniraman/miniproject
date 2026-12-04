@@ -49,11 +49,11 @@ fix that; varied volleys can. A power toggle changes the score only, not detecti
 ## To do: from the real-sensor test
 
 - [ ] Volley: save a recording of failing volleys and check whether they come out as ground_shot or idle (with half credit, ground_shot still costs half the marks)
-- [ ] Volley: record more from everyone, soft / normal / hard, each from standing and after a short walk-in
-- [ ] Ground shot: record hard ones too, so speed alone can't separate them from volleys
-- [ ] Turn: record 20 left and 20 right per person
-- [ ] Retrain, then check leave-one-person-out volley and turn recall; if volley is still poor, try strength-independent features
-- [ ] Power: after retraining, check each person's power range (the scale refits on everyone's shots)
+- [x] Volley: record more from everyone, soft / normal / hard, each from standing and after a short walk-in
+- [x] Ground shot: record hard ones too, so speed alone can't separate them from volleys
+- [x] Turn: record 20 left and 20 right per person
+- [x] Retrain, then check leave-one-person-out volley and turn recall; if volley is still poor, try strength-independent features
+- [x] Power: after retraining, check each person's power range (the scale refits on everyone's shots)
 - [ ] Power: if still unfair, choose a boys/girls toggle or a per-player calibration (3 hard kicks; suggested, since strength varies within each group)
 - [ ] Power: **team decision first.** Either option needs a player setting: not in `predict(window, foot)` or `POST /session/start` (shared contract); P3 and frontend affected
 - [ ] P4: their full-power targets (volley 80, ground_shot 50) assume Manosh's scale; agree any change together
@@ -94,20 +94,20 @@ What this means for P2:
 
 ## To do: recording (all 4 of us, Manosh again too)
 
-- [ ] Mounting check per person (stand still 10 s, ay about +1)
-- [ ] Idle and run first; press `3` after running, before `m` (protocol section 3)
-- [ ] About 40 taps each of touch, turn, ground_shot, volley, including hard ground shots and soft volleys
-- [ ] After each person: `check_recording.py`, `python ml/dataset.py`, `python ml/plot_windows.py`
+- [x] Mounting check per person (stand still 10 s, ay about +1)
+- [x] Idle and run first; press `3` after running, before `m` (protocol section 3)
+- [x] About 40 taps each of touch, turn, ground_shot, volley, including hard ground shots and soft volleys
+- [x] After each person: `check_recording.py`, `python ml/dataset.py`, `python ml/plot_windows.py`
 - [ ] Share `data/` on Google Drive (never commit it)
 
 ## To do: after recording
 
-- [ ] `python ml/train.py`: leave-one-person-out starts automatically. Only the split was tested (with a made-up second person)
+- [x] `python ml/train.py`: leave-one-person-out starts automatically. Only the split was tested (with a made-up second person)
 - [ ] Recheck the guard distance (150 ms) and 0.5 thresholds: both were chosen on the pilot data
 - [ ] Check ground_shot vs volley with hard ground shots and soft volleys
 - [ ] Check ground_shot recall and low confidences (many are only 0.5-0.6)
 - [ ] Check the repeated turn detections (raise `refractory_ms` or the turn threshold if needed)
-- [ ] `python ml/power.py` and `python ml/action_model.py` (power scale, speed)
+- [x] `python ml/power.py` and `python ml/action_model.py` (power scale, speed)
 - [ ] Real-sensor test again; tune `live_config.json`
 - [ ] Save and commit the new `model.joblib` and figures; tell P3 the model changed
 
@@ -118,6 +118,22 @@ What this means for P2:
 - [ ] P3: `predict` answers for every window, so apply the 0.5 threshold and 300 ms pause (copy `Detector` in `live_test.py`)
 - [ ] P3: detections arrive about 115 ms after the peak (14-282 ms); account for it in the attempt time `t`
 - [ ] P4: ground shots usually have low power (typical about 20), so set power targets per action
+
+## Trained on 4 people, 4 December 2026
+
+Data: manosh (new + pilot), eesha, elsa, ruhani; 2446 windows. 15 double taps / no-kick taps removed
+(originals in `data/discarded/*_events_original.csv`). Turn windows now centre on the twist (|gy|, 50 ms
+smoothing) instead of gyro magnitude: windows missing the twist went from 17 to 5 (13 were eesha's).
+
+Leave-one-person-out, chosen variant `guarded`, centred held-out windows: accuracy 0.84
+(eesha 0.84, elsa 0.89, manosh 0.78, ruhani 0.91). Recall: touch 0.72, turn 0.88, ground_shot 0.69,
+volley 0.76, idle 1.00, run 0.68 (run -> idle). Main confusion still volley <-> ground_shot (34 + 24).
+Simulated live stream: turn 87%, volley 67%, touch 61%, ground_shot 55% hit.
+Power scale refit on 326 shots: 545 deg/s = 10, 1282 deg/s = 95. Median volley power:
+manosh 70, ruhani 48, eesha 31, elsa 28. predict: median 1.14 ms, max 3.3 ms.
+
+Next: real-sensor test with `live_test.py`; the power fairness decision (P4's volley target 80 is above
+elsa's best, 57).
 
 ## To do: hackathon / hand-over
 
