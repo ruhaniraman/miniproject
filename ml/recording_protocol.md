@@ -1,13 +1,14 @@
-# Recording protocol (3 new people)
+# Recording protocol
 
 **Per person: about 30 minutes.** Two people: the **player** moves, the **operator** sits at the laptop and presses keys.
 
 Do sections 1 to 5 in order for every person. Tick the boxes as you go.
 
-## 0. Before the first person (decide once, as a team)
+## 0. Decided (4 December 2026)
 
-- **Ball or no ball?** If the hackathon uses a real ball, use one in **set 1 and set 4** of touch, ground_shot and volley (see section 4). Otherwise air kicks only.
-- **Short on time?** Do **5 reps per set instead of 10** (20 per action). Keep all 3 people: more people matters more than more reps.
+- **Air kicks only, no ball.** Ignore the *(ball)* notes in section 4.
+- **Full protocol:** 10 reps per set, 40 per action.
+- **Who:** all 4 of us (Manosh again too: the pilot has no left turns, soft volleys or walk-ins). Anyone extra who can spare 15 min: 5 reps per set.
 - Close `ml/live_test.py` and the backend. Only one program can use port 5005.
 
 ## 1. Mount the sensor and check it (2 min)

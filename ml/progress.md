@@ -88,11 +88,11 @@ What this means for P2:
 - [x] Moving reps: 10 of each 40 as "walk 2-3 steps in, then stop" (no jogging: a stride could beat a soft touch's peak)
 - [x] Taps: press as the foot lands (pilot taps were up to 2.25 s late; the search limit is 2.5 s)
 - [x] Volley: more variety, soft / normal / hard, standing and walk-in, from everyone
-- [ ] Decide (protocol section 0): real ball on the day? If yes, record about half of the touches and shots with a ball
-- [ ] Decide (protocol section 0): if time is short, 20 reps per action instead of 40, but keep all 3 people
+- [x] Decided: no ball (air kicks). Was: real ball on the day? If yes, record about half of the touches and shots with a ball
+- [x] Decided: full 40 reps. Was: if time is short, 20 reps per action instead of 40, but keep all 3 people
 - [x] P4: Messi's turn times timed from video (P4 committed locally, not pushed yet)
 
-## To do: recording (3 new people)
+## To do: recording (all 4 of us, Manosh again too)
 
 - [ ] Mounting check per person (stand still 10 s, ay about +1)
 - [ ] Idle and run first; press `3` after running, before `m` (protocol section 3)
