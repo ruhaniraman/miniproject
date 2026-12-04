@@ -3,6 +3,7 @@ live_test.py - print live actions from the real sensor (or fake_foot.py replay).
 
   python ml/live_test.py                  # Ctrl+C to stop
   python ml/live_test.py --seconds 60
+  python ml/live_test.py --level beginner # power scale: beginner | intermediate | advanced
 
 Edit ml/live_config.json to change thresholds: higher = fewer false alarms, more misses.
 Only one program can use UDP 5005: close recorder.py and the backend first.
@@ -17,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from action_model import ActionModel
+from power import DEFAULT_LEVEL, LEVELS
 
 ML_DIR = Path(__file__).resolve().parent
 ACTIONS = ["touch", "turn", "ground_shot", "volley"]
@@ -40,8 +42,8 @@ def load_config(path=ML_DIR / "live_config.json"):
 class Detector:
     """Packets in, detections out. Uses the sensor clock, so Wi-Fi jitter doesn't matter."""
 
-    def __init__(self, model, cfg):
-        self.model, self.cfg = model, cfg
+    def __init__(self, model, cfg, level=DEFAULT_LEVEL):
+        self.model, self.cfg, self.level = model, cfg, level
         self.seq = self.last_us = None
         self.buf = np.empty((0, 6))
         self.clock = 0.0          # seconds of sensor time, wrap-safe
@@ -84,7 +86,7 @@ class Detector:
         self.buf = np.vstack([self.buf, rows[:, 1:]])[-WINDOW:]
         if len(self.buf) < WINDOW or self.clock < self.quiet_until:
             return None
-        r = self.model.predict(self.buf, "R")
+        r = self.model.predict(self.buf, "R", level=self.level)
         if r["action"] not in ACTIONS or r["confidence"] < self.cfg["thresholds"][r["action"]]:
             return None
         self.quiet_until = self.clock + self.cfg["refractory_ms"] / 1000
@@ -94,9 +96,10 @@ class Detector:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, help="stop after this long")
+    ap.add_argument("--level", choices=LEVELS, default=DEFAULT_LEVEL, help="power scale")
     args = ap.parse_args()
     cfg = load_config()
-    det = Detector(ActionModel.load(ML_DIR / "model.joblib"), cfg)
+    det = Detector(ActionModel.load(ML_DIR / "model.joblib"), cfg, args.level)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.settimeout(0.5)

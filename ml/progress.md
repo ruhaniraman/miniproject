@@ -54,8 +54,8 @@ fix that; varied volleys can. A power toggle changes the score only, not detecti
 - [x] Turn: record 20 left and 20 right per person
 - [x] Retrain, then check leave-one-person-out volley and turn recall; if volley is still poor, try strength-independent features
 - [x] Power: after retraining, check each person's power range (the scale refits on everyone's shots)
-- [ ] Power: if still unfair, choose a boys/girls toggle or a per-player calibration (3 hard kicks; suggested, since strength varies within each group)
-- [ ] Power: **team decision first.** Either option needs a player setting: not in `predict(window, foot)` or `POST /session/start` (shared contract); P3 and frontend affected
+- [x] Power: if still unfair, choose a boys/girls toggle or a per-player calibration (3 hard kicks; suggested, since strength varies within each group)
+- [x] Power: **team decision first.** Either option needs a player setting: not in `predict(window, foot)` or `POST /session/start` (shared contract); P3 and frontend affected
 - [ ] P4: their full-power targets (volley 80, ground_shot 50) assume Manosh's scale; agree any change together
 - [ ] Turn: one turn was counted twice, 350 ms apart; try `refractory_ms` 500 (Messi's turns are 1.4 s apart, so that's safe)
 - [ ] Real-sensor test of the full Messi sequence: does the quarter turn before the cut-back show up as an extra `turn`?
@@ -111,7 +111,17 @@ What this means for P2:
 - [ ] Real-sensor test again; tune `live_config.json`
 - [ ] Save and commit the new `model.joblib` and figures; tell P3 the model changed
 
+## Power levels (done, 4 December 2026)
+
+Beginner / intermediate (default) / advanced instead of boys/girls: power 10 at 500 deg/s, power 95 at
+900 / 1100 / 1300 deg/s. `predict(window, "R", level=...)`, `live_test.py --level`, 8 tests in
+`ml/test_power_levels.py`. Written into CLAUDE.md (interfaces 2 and 5 + "Power levels").
+
 ## To do: tell teammates
+
+- [ ] P3: `POST /session/start` takes optional `"level"` (default intermediate); pass it to
+      `model.predict(window, foot, level=level)`; add `level` to the stub model's `predict` and to leaderboard entries
+- [ ] Frontend: level picker on the start screen; show level on the leaderboard
 
 - [ ] P3: install `scikit-learn==1.9.1`; another version stops the model loading on purpose
 - [ ] P3: loading on Python 3.11 is untested (trained on 3.13.5); please try it

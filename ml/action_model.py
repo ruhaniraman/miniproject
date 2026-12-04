@@ -5,6 +5,8 @@ action_model.py - the classifier as the backend uses it (CLAUDE.md interface 2).
     model = ActionModel.load("ml/model.joblib")
     model.predict(window, "R")   # window: numpy (200, 6) = ax, ay, az, gx, gy, gz
     # -> {"action": "volley", "confidence": 0.91, "power": 74}
+    model.predict(window, "R", level="beginner")   # power scale: beginner | intermediate
+                                                   # (default) | advanced; see power.py
 
   python ml/action_model.py      # time it on this laptop
 """
@@ -16,10 +18,10 @@ import numpy as np
 
 try:                                # imported as ml.action_model (backend)
     from .features import FEATURE_NAMES, extract
-    from .power import SHOTS, power_score
+    from .power import DEFAULT_LEVEL, SHOTS, level_calibration, power_score
 except ImportError:                 # run from inside ml/
     from features import FEATURE_NAMES, extract
-    from power import SHOTS, power_score
+    from power import DEFAULT_LEVEL, SHOTS, level_calibration, power_score
 
 SHAPE = (200, 6)
 
@@ -33,7 +35,7 @@ class ActionModel:
         # predict_proba() on the forest spends most of its time on per-tree checks and
         # threading, so use the fitted trees directly. Same result (tested), much faster.
         self.trees = [t.tree_ for t in self.forest.estimators_]
-        self.power = bundle["power"]
+        self.fitted_power = bundle["power"]     # reference only: predict uses the levels
         self.classes = [str(c) for c in self.forest.classes_]
         self.info = {k: v for k, v in bundle.items() if k not in ("model", "features")}
 
@@ -52,8 +54,10 @@ class ActionModel:
         x = extract(w)[None, :].astype(np.float32)
         return sum(t.predict(x)[0] for t in self.trees) / len(self.trees)
 
-    def predict(self, window, foot="R"):
-        """foot is accepted for the contract; only a right-leg sensor exists."""
+    def predict(self, window, foot="R", level=DEFAULT_LEVEL):
+        """foot is accepted for the contract; only a right-leg sensor exists.
+        level only changes power, never the action or confidence."""
+        cal = level_calibration(level)        # unknown level fails on every call, not just shots
         w = np.asarray(window, dtype=float)
         if w.shape != SHAPE:
             raise ValueError(f"window must be {SHAPE}, got {w.shape}")
@@ -62,7 +66,7 @@ class ActionModel:
         p = self.probabilities(w)
         i = int(p.argmax())
         action = self.classes[i]
-        power = power_score(w, self.power) if action in SHOTS else None
+        power = power_score(w, cal) if action in SHOTS else None
         return {"action": action, "confidence": float(p[i]), "power": power}
 
 
