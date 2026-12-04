@@ -82,20 +82,20 @@ What this means for P2:
 - Messi also makes a quarter turn left near the cut-back (about 11.6 s into P4's clip), bursting along the goal line. If players copy it and the model calls it a turn, they lose points for an extra action
 - `ml/pro_actions.py` must return the same four actions and times as P4's scenario JSON (read them from it rather than copying, so they can't drift)
 
-## To do: update `recording_protocol.md` (before recording; not applied yet)
+## Done: `recording_protocol.md` updated (16 sets of 10, `3` = ignore key around the run)
 
-- [ ] Idle/run: press `3` in LABEL mode just before the player starts running, then `2` once running, so the first strides aren't saved as idle
-- [ ] Moving reps: 10 of each 40 as "walk 2-3 steps in, then stop" (no jogging: a stride could beat a soft touch's peak)
-- [ ] Taps: press as the foot lands (pilot taps were up to 2.25 s late; the search limit is 2.5 s)
-- [ ] Volley: more variety, soft / normal / hard, standing and walk-in, from everyone
-- [ ] Decide: real ball on the day? If yes, record about half of the touches and shots with a ball
-- [ ] Decide: if time is short, 20 reps per action instead of 40, but keep all 3 people
+- [x] Idle/run: press `3` in LABEL mode just before the player starts running, then `2` once running, so the first strides aren't saved as idle
+- [x] Moving reps: 10 of each 40 as "walk 2-3 steps in, then stop" (no jogging: a stride could beat a soft touch's peak)
+- [x] Taps: press as the foot lands (pilot taps were up to 2.25 s late; the search limit is 2.5 s)
+- [x] Volley: more variety, soft / normal / hard, standing and walk-in, from everyone
+- [ ] Decide (protocol section 0): real ball on the day? If yes, record about half of the touches and shots with a ball
+- [ ] Decide (protocol section 0): if time is short, 20 reps per action instead of 40, but keep all 3 people
 - [x] P4: Messi's turn times timed from video (P4 committed locally, not pushed yet)
 
 ## To do: recording (3 new people)
 
 - [ ] Mounting check per person (stand still 10 s, ay about +1)
-- [ ] Idle and run first; **press `1` before `m`** or that person's run data is dropped
+- [ ] Idle and run first; press `3` after running, before `m` (protocol section 3)
 - [ ] About 40 taps each of touch, turn, ground_shot, volley, including hard ground shots and soft volleys
 - [ ] After each person: `check_recording.py`, `python ml/dataset.py`, `python ml/plot_windows.py`
 - [ ] Share `data/` on Google Drive (never commit it)

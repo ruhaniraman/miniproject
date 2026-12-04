@@ -1,61 +1,112 @@
 # Recording protocol (3 new people)
 
-Per person: **40 touch, 40 turn, 40 ground_shot, 40 volley**, plus idle and run. About 25-30 minutes.
-Two people: the **player** moves, the **operator** presses keys. No ball (air kicks only).
+**Per person: about 30 minutes.** Two people: the **player** moves, the **operator** sits at the laptop and presses keys.
 
-## 1. Mount the sensor and check it
+Do sections 1 to 5 in order for every person. Tick the boxes as you go.
 
-1. Outer side of the **right** lower leg, 2-3 finger widths above the ankle bone. Component side facing **out**, Y arrow pointing **up** the leg. Strap it tight: it must not slide or wobble.
-2. Power it on and keep the leg **still** for about 2 s while the LED is solid (gyro calibration).
-3. From the project folder, start a short check recording (close `live_test.py` and the backend first: one program per port):
+## 0. Before the first person (decide once, as a team)
 
-       python sensors/tools/recorder.py --person check --outdir data/discarded --mode label
+- **Ball or no ball?** If the hackathon uses a real ball, use one in **set 1 and set 4** of touch, ground_shot and volley (see section 4). Otherwise air kicks only.
+- **Short on time?** Do **5 reps per set instead of 10** (20 per action). Keep all 3 people: more people matters more than more reps.
+- Close `ml/live_test.py` and the backend. Only one program can use port 5005.
 
-   Stand still for **10 s**, then press `q`.
-4. Print the averages (use the file name the recorder showed):
+## 1. Mount the sensor and check it (2 min)
 
-       python -c "import pandas as pd,sys; print(pd.read_csv(sys.argv[1])[['ax','ay','az','gx','gy','gz']].mean().round(2))" data/discarded/check_<datetime>_samples.csv
+- [ ] Outer side of the **right** lower leg, 2-3 finger widths above the ankle bone. Component side facing **out**, Y arrow pointing **up** the leg. Strap tight: it must not slide or wobble. Strap the power bank and tape the USB plug (it came out on a ground shot).
+- [ ] Power on. Keep the leg **still** for about 2 s while the LED is solid (gyro calibration).
+- [ ] Short check recording. Stand still **10 s**, then press `q`:
 
-   - **ay should be about +1** (0.9 to 1.05), ax and az small (within about 0.3), gx/gy/gz near 0 (within about 2).
-   - ay near -1: upside down. ax or az near 1: rotated. Fix it and repeat. Do not record with a wrong mount.
+      python sensors/tools/recorder.py --person check --outdir data/discarded --mode label
 
-Repeat this for **every person**, and again if the strap is moved.
+- [ ] Print the averages (use the file name the recorder showed):
 
-## 2. Idle and run first (LABEL mode)
+      python -c "import pandas as pd,sys; print(pd.read_csv(sys.argv[1])[['ax','ay','az','gx','gy','gz']].mean().round(2))" data/discarded/check_<datetime>_samples.csv
 
-Start the real recording while the player already stands still (every row starts as "idle"):
+  | Value | Good | If not |
+  |---|---|---|
+  | ay | +0.9 to +1.05 | about -1 = upside down; fix and repeat |
+  | ax, az | within ±0.3 | near 1 = rotated; fix and repeat |
+  | gx, gy, gz | within ±2 | power off and on, keep still while the LED is solid |
+
+Redo this check if the strap is moved.
+
+## 2. Start the real recording (player standing still)
 
     python sensors/tools/recorder.py --person NAME --mode label
 
-NAME: lower case, no spaces, spelled the same every time (Manosh uses `manosh`).
+NAME: lower case, no spaces, the same every time (Manosh uses `manosh`). Every row starts as **idle**.
 
-1. **Idle, 60 s still.** Then, still labelled idle, 30 s of natural shifting on the spot: weight changes, small looks around. No kicks, no turns.
-2. Press `2` **while already running**. **Run, 60 s+**: about 20 s walking, 20 s jogging, 20 s hard running. The pilot run was too gentle.
-3. Press `1` **while still running**, then stop.
-4. Press `m` (now in TAP mode). **Never skip step 3**: if the label is still "run", that person's run data is thrown away.
+## 3. Idle and run (LABEL mode, about 3 min)
 
-## 3. Actions (TAP mode)
+The recorder starts in LABEL mode: a key sets the label for **everything from now on**.
+Key `3` here means **"ignore this bit"**: it is not used for training.
 
-Keys: `3` touch, `4` turn, `5` ground_shot, `6` volley.
+| Step | Player | Operator presses |
+|---|---|---|
+| 1 | Stand still **60 s**, then **30 s** shifting on the spot (weight changes, looking around). No kicks, no turns. | nothing (already idle) |
+| 2 | Gets ready to run | `3` (ignore: the first strides aren't clean running) |
+| 3 | Once moving: **20 s walk, 20 s jog, 20 s hard run** | `2` (run) |
+| 4 | Still running, then slows down and stops | `3` (ignore the slowing down) |
+| 5 | Stands ready for actions | `m` (switch to TAP mode) |
 
-- **Stand still 2 s before and after every rep**, at least 5 s from rep to rep.
-- Operator: press the key **once**, right after the kick, within about 1 s. Pressing twice is dropped by the code, but a wrong key is not: write it down and delete that event row later.
-- Only the labelled action between taps. No practice kicks, no spins, no pulling up socks. If the player does an extra kick or turn, **skip that rep and don't tap**.
-- Do 10 of each, rest, then the next 10: not 40 in a row (tired kicks look different).
+Check the recorder's live line says **TAP** before going on.
 
-**The one agreed touch style:** a short forward push with the inside of the foot: small backswing, forward swing, foot lands. No pull-backs, no outside-of-foot touches. Do not add a body turn before it.
+## 4. Actions (TAP mode, about 20 min)
 
-| Action | Do 40, mixed like this |
+In TAP mode a key marks **one action at that moment**: `4` turn, `5` ground_shot, `6` volley, `3` touch.
+
+**Operator: press the key once, as the foot lands** (or as the turn finishes). Not later: the code searches back up to 2.5 s.
+
+Rules for every rep:
+- Stand still **2 s** before and after, at least **5 s** from one rep to the next.
+- Only the action. No practice kicks, no spins, no fixing socks between reps.
+- Something went wrong (extra kick, wrong move)? **Don't press anything**, just do the rep again.
+- Pressed the wrong key? Write down the time and the event number from the live line; delete that row from `_events.csv` later.
+
+**Walk-in reps (set 4 of every action):** stand still, walk **2-3 steps**, do the action, stop and stand still. Walk only, no jogging.
+
+### How to do each action
+
+| Action | How |
 |---|---|
-| touch | 20 normal, 10 soft, 10 quicker |
-| turn | 20 turning left, 20 turning right, full body turn pivoting through the right leg |
-| ground_shot | 15 normal, 10 soft, **15 as hard as possible** (low follow-through) |
-| volley | 15 normal, **15 soft**, 10 hard (high leg) |
+| **touch** | Short forward push with the **inside** of the right foot: small backswing, swing forward, foot lands. No pull-backs, no outside-of-foot, no body turn before it. |
+| **turn** | Full body turn (about 180°) pivoting through the right leg. **Left** = anticlockwise seen from above, **right** = clockwise. |
+| **ground_shot** | Kick along the ground, low follow-through. |
+| **volley** | Kick at about knee to waist height, leg swings high. |
 
-Why soft volleys and hard ground shots: if every volley is hard, the model may learn "fast = volley" instead of the swing angle.
-Why both turn directions: all pilot turns went the same way, so the other way is untested. (Messi's actual turn directions should be agreed with P4.)
+**Soft / normal / hard:** soft = about half effort, normal = how you'd play, hard = as hard as you can.
 
-## 4. Before the person takes the sensor off
+### The 16 sets (10 reps each)
+
+Go **down the list in order**. It rotates actions so the leg rests and no action is done 40 times in a row.
+
+| # | Set | Key | What exactly |
+|---|---|---|---|
+| 1 | touch 1 | `3` | normal, standing *(ball, if using one)* |
+| 2 | turn 1 | `4` | **left**, standing |
+| 3 | ground_shot 1 | `5` | normal, standing *(ball)* |
+| 4 | volley 1 | `6` | normal, standing *(ball)* |
+| 5 | touch 2 | `3` | soft, standing |
+| 6 | turn 2 | `4` | **right**, standing |
+| 7 | ground_shot 2 | `5` | soft, standing |
+| 8 | volley 2 | `6` | **soft**, standing |
+| 9 | touch 3 | `3` | quick, standing |
+| 10 | turn 3 | `4` | alternate left / right, standing |
+| 11 | ground_shot 3 | `5` | **as hard as possible**, standing |
+| 12 | volley 3 | `6` | hard, standing |
+| 13 | touch 4 | `3` | normal, **walk-in** *(ball)* |
+| 14 | turn 4 | `4` | alternate left / right, **walk-in** |
+| 15 | ground_shot 4 | `5` | 5 normal + 5 hard, **walk-in** *(ball)* |
+| 16 | volley 4 | `6` | 5 soft + 5 normal, **walk-in** *(ball)* |
+
+Totals per person: 40 of each action; 20 left and 20 right turns; volleys 15 soft / 15 normal / 10 hard; ground shots 10 soft / 15 normal / 15 hard.
+
+Why this mix:
+- **Left and right turns:** every pilot turn went right, and left turns weren't detected. Messi's second turn is a left turn.
+- **Soft volleys and hard ground shots:** otherwise the model learns "fast = volley" instead of the leg's swing. That's why weak volleys were called ground_shot.
+- **Walk-ins:** on the day, players move between actions; standing-only data doesn't show that.
+
+## 5. Check before the sensor comes off (3 min)
 
 Press `q`, then:
 
@@ -63,17 +114,23 @@ Press `q`, then:
     python ml/dataset.py
     python ml/plot_windows.py
 
-- Rate close to 500 Hz, few packets missing. **Some accelerometer saturation is normal.** Gyro saturation should be 0.
-- `dataset.py` shows about 40 windows per action, and idle **and** run above 0. Read every `!` line. "stretch contains taps, not used" is normal for the last idle stretch only.
-- Open `ml/figures/wide_<action>_<recording>.png`: each rep's peak should sit in the grey band's middle.
-- If the sensor reboots or Wi-Fi drops for long, press `q`, check, and continue in a **new** recording with the same NAME. A new recording only for taps needs no new idle/run.
+- [ ] Rate close to 500 Hz, few packets missing. Some accelerometer saturation is normal; **gyro saturation should be 0**.
+- [ ] `dataset.py` shows about **40 windows per action**, and **idle and run both above 0**.
+- [ ] Read every `!` line. Taps flagged as late or early: check that rep in the figure.
+- [ ] Open `ml/figures/wide_<action>_<recording>.png`: each rep's peak sits in the middle of the grey band.
 
-Bad recordings: move **both** CSV files into `data/discarded/`. Never commit `data/`; share via Google Drive.
+Problems:
+- **Sensor rebooted or Wi-Fi dropped for long:** press `q`, run the checks, then start a **new** recording with the same NAME. Go straight to `m` (TAP mode) and carry on from the set you were on. No new idle/run needed.
+- **Bad recording:** move **both** CSV files into `data/discarded/`.
 
-## 5. When everyone is recorded
+## 6. After every person
 
-    python ml/train.py            # now leave-one-person-out
+- [ ] Upload that person's two CSV files to the team's Google Drive folder. **Never commit `data/`.**
+
+## 7. When everyone is recorded (P2)
+
+    python ml/train.py            # leave-one-person-out runs automatically
     python ml/power.py
     python ml/action_model.py     # speed check
 
-Then run `python ml/live_test.py` and tune `ml/live_config.json`. Tell P3 that `model.joblib` changed.
+Then real-sensor test with `python ml/live_test.py`, tune `ml/live_config.json`, commit the new `model.joblib` and figures, and tell P3 the model changed.
