@@ -31,6 +31,7 @@ from sklearn.model_selection import LeaveOneGroupOut, StratifiedGroupKFold
 
 from dataset import ACTIONS, CLASSES, HALF, build, crosses_gap
 from features import FEATURE_NAMES, extract
+from power import SHOTS, fit_power
 
 ML_DIR = Path(__file__).resolve().parent
 FIG_DIR = ML_DIR / "figures"
@@ -229,7 +230,9 @@ def main():
     model.n_jobs = 1                    # threads cost more than they save for one window
     imp = save_importance(model, FIG_DIR / "top_features.png")
     print("\ntop 10 features:\n" + imp.round(3).to_string())
-    joblib.dump({"model": model, "features": FEATURE_NAMES, "power": None, "variant": v,
+    power = fit_power([w.data for w in windows if w.label in SHOTS])
+    print("power calibration:", power)
+    joblib.dump({"model": model, "features": FEATURE_NAMES, "power": power, "variant": v,
                  "people": people, "evaluation": how,
                  "versions": {"python": platform.python_version(), "numpy": np.__version__,
                               "sklearn": sklearn.__version__}}, MODEL_PATH, compress=3)
